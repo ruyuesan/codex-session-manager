@@ -71,7 +71,6 @@ function Resolve-CodexExecutable {
 $script:CodexHome = Resolve-CodexHome
 $script:SessionIndex = Join-Path $script:CodexHome 'session_index.jsonl'
 $script:ArchivedDirectory = Join-Path $script:CodexHome 'archived_sessions'
-$script:BackupRoot = Join-Path $script:CodexHome 'codexmenu-backups'
 $script:LogPath = Join-Path $script:CodexHome 'codexmenu.log'
 $script:CodexExecutable = Resolve-CodexExecutable
 
@@ -429,15 +428,6 @@ function Pause-CodexMenu {
     }
 }
 
-function Open-BackupDirectory {
-    if (-not (Test-Path -LiteralPath $script:BackupRoot)) {
-        Write-Host '  没有旧版本留下的备份目录。当前删除操作也不会创建备份。' -ForegroundColor Yellow
-        return
-    }
-    Start-Process -FilePath explorer.exe -ArgumentList @($script:BackupRoot)
-    Write-Host "  已打开：$script:BackupRoot" -ForegroundColor Green
-}
-
 function Show-Help {
     Write-Host ''
     Write-Host '  codexmenu - Codex 会话管理菜单' -ForegroundColor Cyan
@@ -448,7 +438,6 @@ function Show-Help {
     Write-Host '    codexmenu archive         选择并归档会话'
     Write-Host '    codexmenu restore         选择并恢复已归档会话'
     Write-Host '    codexmenu delete          选择并永久删除会话（不备份）'
-    Write-Host '    codexmenu backups         打开旧版本留下的备份目录'
     Write-Host '    codexmenu help            显示帮助'
 }
 
@@ -469,7 +458,6 @@ function Start-CodexMenu {
         Write-Host '  3  归档会话'
         Write-Host '  4  恢复归档会话'
         Write-Host '  5  永久删除会话'
-        Write-Host '  6  打开旧版本备份目录'
         Write-Host '  H  帮助'
         Write-Host '  0  退出'
         Write-Host ''
@@ -515,10 +503,6 @@ function Start-CodexMenu {
                 if ($selected) {
                     Pause-CodexMenu
                 }
-            }
-            '6' {
-                Open-BackupDirectory
-                Pause-CodexMenu
             }
             { $_ -in @('H', 'h', '?') } {
                 Show-Help
@@ -589,9 +573,6 @@ switch ($Action.ToLowerInvariant()) {
             throw "找不到会话：$Session"
         }
         Invoke-ThreadOperation -Operation delete -Thread $selected
-    }
-    'backups' {
-        Open-BackupDirectory
     }
     default {
         Write-Host "未知命令：$Action" -ForegroundColor Red
